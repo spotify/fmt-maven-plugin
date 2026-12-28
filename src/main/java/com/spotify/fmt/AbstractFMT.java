@@ -156,6 +156,7 @@ public abstract class AbstractFMT extends AbstractMojo {
     FormattingConfiguration configuration =
         FormattingConfiguration.builder()
             .debug(getLog().isDebugEnabled())
+            .info(getLog().isInfoEnabled())
             .directoriesToFormat(directoriesToFormat)
             .style(style)
             .filesNamePattern(filesNamePattern)
@@ -167,8 +168,6 @@ public abstract class AbstractFMT extends AbstractMojo {
             .writeReformattedFiles(shouldWriteReformattedFiles())
             .processingLabel(getProcessingLabel())
             .build();
-
-    FormattingCallable formattingCallable = new FormattingCallable(configuration);
 
     try {
       if (shouldFork()) {
@@ -182,11 +181,11 @@ public abstract class AbstractFMT extends AbstractMojo {
                 .javaArgs(javaArgs())
                 .classpath(classpath)
                 .withDefaultClasspath(useDefaultClasspathWhenForking)) {
-          result = executor.execute(formattingCallable);
+          result = executor.execute(new FormattingCallable(configuration));
         }
 
       } else {
-        result = formattingCallable.call();
+        result = new Formatter(configuration, getLog()).format();
       }
     } catch (Exception e) {
       throw new MojoFailureException(e);
@@ -272,8 +271,8 @@ public abstract class AbstractFMT extends AbstractMojo {
 
     @Override
     public FormattingResult call() {
-      Logging.configure(configuration.debug());
-      Formatter formatter = new Formatter(configuration);
+      Logging.configure(configuration.debug(), configuration.info());
+      Formatter formatter = new Formatter(configuration, Logging.getLog());
       return formatter.format();
     }
   }

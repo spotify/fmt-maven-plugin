@@ -36,7 +36,8 @@ class Logging {
     return log;
   }
 
-  public static void configure(boolean debugLoggingEnabled) {
+  public static void configure(boolean debugLoggingEnabled, boolean infoLoggingEnabled) {
     log.debug = debugLoggingEnabled;
+    log.info = infoLoggingEnabled;
   }
 }

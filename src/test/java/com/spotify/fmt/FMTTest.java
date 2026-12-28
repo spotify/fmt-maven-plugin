@@ -31,7 +31,9 @@ import static org.junit.Assume.assumeFalse;
 import static org.junit.Assume.assumeTrue;
 import static org.mockito.AdditionalMatchers.not;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.PrintStream;
 import java.util.List;
 import org.apache.commons.io.IOUtils;
 import org.apache.maven.plugin.Mojo;
@@ -197,6 +199,34 @@ public class FMTTest {
     assertThat(fmt.getResult().processedFiles()).hasSize(1);
   }
 
+  @Test
+  public void forkNeverUsesMojoLogger() throws Exception {
+    // Without a fork, google-java-format fails on JDK 16+, so use a project without sources.
+    FMT fmt = loadMojo("nosource", FORMAT);
+    mojoRule.setVariableValueToObject(fmt, "forkMode", "never");
+    Log logSpy = setupLogSpy(fmt);
+
+    fmt.execute();
+
+    Mockito.verify(logSpy).info("Processed 0 files (0 reformatted).");
+  }
+
+  @Test
+  public void forkAlwaysPrintsInfoLogs() throws Exception {
+    FMT fmt = loadMojo("fork_always", FORMAT);
+
+    assertThat(executeAndCaptureStdout(fmt)).contains("Processed 1 files");
+  }
+
+  @Test
+  public void forkAlwaysOmitsInfoLogsWhenDisabled() throws Exception {
+    FMT fmt = loadMojo("fork_always", FORMAT);
+    Log logSpy = setupLogSpy(fmt);
+    Mockito.when(logSpy.isInfoEnabled()).thenReturn(false);
+
+    assertThat(executeAndCaptureStdout(fmt)).doesNotContain("Processed");
+  }
+
   @Test(expected = MojoFailureException.class)
   public void unsupportedForkMode() throws Exception {
     FMT fmt = loadMojo("unsupported_fork_mode", FORMAT);
@@ -330,6 +360,18 @@ public class FMTTest {
     Log spy = Mockito.spy(mojo.getLog());
     mojo.setLog(spy);
     return spy;
+  }
+
+  private static String executeAndCaptureStdout(Mojo mojo) throws Exception {
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(out, true));
+    try {
+      mojo.execute();
+    } finally {
+      System.setOut(originalOut);
+    }
+    return out.toString();
   }
 
   private static boolean isJavaVersionEqualOrHigherThan(final String javaVersion) {

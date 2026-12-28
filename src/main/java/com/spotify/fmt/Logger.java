@@ -31,6 +31,7 @@ import org.apache.maven.plugin.logging.SystemStreamLog;
 class Logger extends SystemStreamLog {
 
   volatile boolean debug;
+  volatile boolean info;
 
   @Override
   public boolean isDebugEnabled() {
@@ -55,6 +56,32 @@ class Logger extends SystemStreamLog {
   public void debug(Throwable error) {
     if (isDebugEnabled()) {
       super.debug(error);
+    }
+  }
+
+  @Override
+  public boolean isInfoEnabled() {
+    return info;
+  }
+
+  @Override
+  public void info(CharSequence content) {
+    if (isInfoEnabled()) {
+      super.info(content);
+    }
+  }
+
+  @Override
+  public void info(CharSequence content, Throwable error) {
+    if (isInfoEnabled()) {
+      super.info(content, error);
+    }
+  }
+
+  @Override
+  public void info(Throwable error) {
+    if (isInfoEnabled()) {
+      super.info(error);
     }
   }
 }
