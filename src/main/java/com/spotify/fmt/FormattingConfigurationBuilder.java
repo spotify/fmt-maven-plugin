@@ -40,6 +40,8 @@ import java.util.List;
 final class FormattingConfigurationBuilder {
   private boolean debug;
 
+  private boolean info;
+
   private String style;
 
   private List<File> directoriesToFormat;
@@ -65,6 +67,7 @@ final class FormattingConfigurationBuilder {
 
   private FormattingConfigurationBuilder(FormattingConfiguration v) {
     this.debug = v.debug();
+    this.info = v.info();
     this.style = v.style();
     List<File> _directoriesToFormat = v.directoriesToFormat();
     this.directoriesToFormat = (_directoriesToFormat == null) ? null : new ArrayList<File>(_directoriesToFormat);
@@ -80,6 +83,7 @@ final class FormattingConfigurationBuilder {
 
   private FormattingConfigurationBuilder(FormattingConfigurationBuilder v) {
     this.debug = v.debug();
+    this.info = v.info();
     this.style = v.style();
     this.directoriesToFormat = new ArrayList<File>(v.directoriesToFormat());
     this.verbose = v.verbose();
@@ -98,6 +102,15 @@ final class FormattingConfigurationBuilder {
 
   public FormattingConfigurationBuilder debug(boolean debug) {
     this.debug = debug;
+    return this;
+  }
+
+  public boolean info() {
+    return info;
+  }
+
+  public FormattingConfigurationBuilder info(boolean info) {
+    this.info = info;
     return this;
   }
 
@@ -258,7 +271,7 @@ final class FormattingConfigurationBuilder {
 
   public FormattingConfiguration build() {
     List<File> _directoriesToFormat = (directoriesToFormat != null) ? Collections.unmodifiableList(new ArrayList<File>(directoriesToFormat)) : Collections.<File>emptyList();
-    return new Value(debug, style, _directoriesToFormat, verbose, filesNamePattern, filesPathPattern, skipSortingImports, skipRemovingUnusedImports, skipReflowingLongStrings, writeReformattedFiles, processingLabel);
+    return new Value(debug, info, style, _directoriesToFormat, verbose, filesNamePattern, filesPathPattern, skipSortingImports, skipRemovingUnusedImports, skipReflowingLongStrings, writeReformattedFiles, processingLabel);
   }
 
   public static FormattingConfigurationBuilder from(FormattingConfiguration v) {
@@ -271,6 +284,8 @@ final class FormattingConfigurationBuilder {
 
   private static final class Value implements FormattingConfiguration {
     private final boolean debug;
+
+    private final boolean info;
 
     private final String style;
 
@@ -292,7 +307,9 @@ final class FormattingConfigurationBuilder {
 
     private final boolean skipReflowingLongStrings;
 
-    private Value(boolean debug,String style,
+    private Value(boolean debug,
+        boolean info,
+        String style,
         List<File> directoriesToFormat,
         boolean verbose,
         String filesNamePattern,
@@ -315,6 +332,7 @@ final class FormattingConfigurationBuilder {
         throw new NullPointerException("processingLabel");
       }
       this.debug = debug;
+      this.info = info;
       this.style = style;
       this.directoriesToFormat = (directoriesToFormat != null) ? directoriesToFormat : Collections.<File>emptyList();
       this.verbose = verbose;
@@ -330,6 +348,11 @@ final class FormattingConfigurationBuilder {
     @Override
     public boolean debug() {
       return debug;
+    }
+
+    @Override
+    public boolean info() {
+      return info;
     }
 
     @Override
@@ -398,6 +421,9 @@ final class FormattingConfigurationBuilder {
       if (debug != that.debug()) {
         return false;
       }
+      if (info != that.info()) {
+        return false;
+      }
       if (style != null ? !style.equals(that.style()) : that.style() != null) {
         return false;
       }
@@ -435,6 +461,7 @@ final class FormattingConfigurationBuilder {
     public int hashCode() {
       int result = 1;
       result = 31 * result + (this.debug ? 1231 : 1237);
+      result = 31 * result + (this.info ? 1231 : 1237);
       result = 31 * result + (this.style != null ? this.style.hashCode() : 0);
       result = 31 * result + (this.directoriesToFormat != null ? this.directoriesToFormat.hashCode() : 0);
       result = 31 * result + (this.verbose ? 1231 : 1237);
@@ -452,6 +479,7 @@ final class FormattingConfigurationBuilder {
     public String toString() {
       return "FormattingConfiguration{" +
       "debug=" + debug +
+      ", info=" + info +
       ", style=" + style +
       ", directoriesToFormat=" + directoriesToFormat +
       ", verbose=" + verbose +

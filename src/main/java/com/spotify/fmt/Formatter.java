@@ -48,15 +48,15 @@ import org.apache.maven.plugin.logging.Log;
 
 class Formatter {
 
-  private static final Log log = Logging.getLog();
-
   private final FormattingConfiguration cfg;
+  private final Log log;
 
   private final CopyOnWriteArrayList<String> processedFiles = new CopyOnWriteArrayList<>();
   private final CopyOnWriteArrayList<String> nonComplyingFiles = new CopyOnWriteArrayList<>();
 
-  Formatter(FormattingConfiguration cfg) {
+  Formatter(FormattingConfiguration cfg, Log log) {
     this.cfg = cfg;
+    this.log = log;
   }
 
   FormattingResult format() throws FormatterException {

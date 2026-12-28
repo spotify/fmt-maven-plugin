@@ -34,6 +34,8 @@ interface FormattingConfiguration extends Serializable {
 
   boolean debug();
 
+  boolean info();
+
   String style();
 
   List<File> directoriesToFormat();
